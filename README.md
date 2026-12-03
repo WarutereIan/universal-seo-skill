@@ -13,6 +13,7 @@ engines and the AI assistants that answer on top of them.
 | AI search visibility (AI crawlers, quotable pages, `llms.txt`, agent listings) | `references/ai-search-visibility.md` |
 | Off-site authority (profiles, listings, reviews, links, coverage) | `references/offsite-authority.md` |
 | Monitoring, traffic drops, migrations | `references/monitoring-and-maintenance.md` |
+| Software and service businesses, regulated services, specialist tools | `references/software-and-services.md` |
 | Worksheets, trackers and report outline | `templates/` |
 | Outside-in checks of a live site | `scripts/live_check.py` |
 
@@ -28,6 +29,7 @@ Copy this folder into a skills directory Claude reads, keeping the folder name:
 ## The live check on its own
 
 The script is useful without the skill. It needs `python3` and `curl`, reads public URLs only, and changes nothing.
+Run it on a site you own or have been asked to check. If a site refuses it, it stops and says so.
 
 ```
 python3 scripts/live_check.py example.com

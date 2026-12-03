@@ -19,6 +19,10 @@ Usage:
   python3 live_check.py example.com --indexnow-key 0123abcd...   # check the IndexNow key file
   python3 live_check.py example.com --sample all --json out.json # open every sitemap URL, save the evidence
 
+Run it on a site you own or have been asked to check. To see what crawlers are served, it asks for pages under
+crawler names, which is right with the owner's authority and wrong as a way of probing someone else's site. If the
+site refuses the check, it stops and says so; it does not try another identity.
+
 Needs python3 and curl (curl does the fetching, so system proxies and certificates just work).
 Exit code: 0 no failures, 1 at least one FAIL, 2 the site could not be reached.
 
@@ -159,7 +163,10 @@ def follow(url: str, ua: str = UA_BOT, limit: int = 8) -> list[Resp]:
 
 def origin(url: str) -> str:
     s = urlsplit(url)
-    return f"{s.scheme}://{s.netloc}".lower()
+    host = s.netloc.lower()
+    if (s.scheme, host.rsplit(":", 1)[-1]) in (("https", "443"), ("http", "80")):
+        host = host.rsplit(":", 1)[0]  # https://example.com:443 is the same origin as https://example.com
+    return f"{s.scheme}://{host}"
 
 
 class Page(HTMLParser):
@@ -301,6 +308,12 @@ def check_hosts(host: str) -> str:
         other = next(iter(live.values()), None)
         if not other:
             say("FAIL", f"{start} did not load ({main.error or main.status}). Nothing else can be checked.")
+            if not main.error and main.status in (401, 403, 404, 406, 429, 503):
+                print("        A site with bot protection often refuses a request that only claims to be a search\n"
+                      "        crawler, which is the protection working as intended. This check does not try another\n"
+                      "        way in. If the site is yours, allow the machine running the check in the firewall or\n"
+                      "        CDN, or use URL Inspection in Search Console and Bing Webmaster Tools, which fetch as\n"
+                      "        the real crawlers.")
             return ""
         main = other
     preferred = origin(main.url)
@@ -485,9 +498,15 @@ def parse_sitemap(r: Resp):
     try:
         root = ET.fromstring(body)
     except ET.ParseError:
+        # A sitemap may also be a plain text file with one URL per line.
+        lines = [ln.strip() for ln in body.decode("utf-8", "replace").splitlines() if ln.strip()]
+        if lines and all(re.match(r"https?://\S+$", ln) for ln in lines):
+            return "urlset", [(ln, "") for ln in lines]
         return None
     tag = lambda e: e.tag.rsplit("}", 1)[-1]
     kind = tag(root)
+    if kind not in ("urlset", "sitemapindex"):
+        return None  # well-formed XML or HTML that is not a sitemap
     entries = []
     for node in root:
         loc = lastmod = ""

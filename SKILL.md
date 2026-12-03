@@ -34,6 +34,10 @@ Whatever the job, phase 1 is never skipped entirely: a recommendation that ignor
 serves is generic, and generic SEO advice is what this skill exists to avoid. For a narrow job, a paragraph of site
 understanding is enough.
 
+For a site that sells software or a professional service, also read `references/software-and-services.md`
+whatever the job. It covers what differs for these sites, including regulated services such as financial
+products and specialist tools with small audiences.
+
 When working inside the site's own repository, read its SEO documentation and configuration first, then check the
 live site against it. Where they disagree, say so and correct the documentation as part of the work.
 
@@ -95,7 +99,12 @@ sitemap's URLs with an eye for content that should not be public (sample or seed
 placeholder pages).
 A site can pass every automated check and still be offering invented content to search engines.
 
-Run it at the start of any technical, launch, AI visibility or monitoring job, and again after fixes. FAIL means fix
+Run it on the site you are working for, at the start of any technical, launch, AI visibility or monitoring job,
+and again after fixes. It asks for pages under crawler names to see what crawlers are served, which is appropriate
+with the owner's authority and not a way to probe other people's sites; read competitors' pages as an ordinary
+visitor would. If the site refuses the check, do not work around the refusal. Report it, and ask the owner to allow
+the machine running the check or to use the engines' own URL inspection tools. A site with several public hosts
+(marketing, documentation, help) needs one run per host. FAIL means fix
 before submitting; WARN means look and decide; INFO is a fact for the report. It reads public URLs only. It cannot
 see inside Search Console or Bing Webmaster Tools, so a clean run means "nothing visibly wrong from outside", not
 "indexed". If it cannot run (no network, no Python), do the same checks by hand with whatever fetch tool is
@@ -367,6 +376,8 @@ Before finalising, check:
 - `references/offsite-authority.md`: fact sheet, profiles, listings, reviews, links, coverage.
 - `references/monitoring-and-maintenance.md`: post-deploy, monthly, quarterly and yearly routines; traffic drops;
   migrations.
+- `references/software-and-services.md`: what differs for software and service businesses, regulated services and
+  specialist tools with small audiences.
 - `templates/site-intake.md`: discovery questions and reconnaissance worksheet.
 - `templates/keyword-research.csv`: keyword research columns.
 - `templates/page-mapping.csv`: keyword-to-page architecture columns.
