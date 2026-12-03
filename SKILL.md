@@ -77,13 +77,19 @@ live site against it. Where they disagree, say so and correct the documentation 
 python3 scripts/live_check.py example.com                      # the standard run
 python3 scripts/live_check.py example.com /pricing /blog/post  # plus one path per page template
 python3 scripts/live_check.py example.com --indexnow-key KEY   # also check the IndexNow key file
+python3 scripts/live_check.py example.com --sample all         # open every sitemap URL (do this up to a few hundred)
 python3 scripts/live_check.py example.com --json run.json      # keep the evidence for comparison later
 ```
 
 It checks: that the four host and protocol variants end on one address; the home page's canonical, `og:url`,
 robots rules, headings, text and structured data as a crawler receives them; robots.txt and which AI crawlers it
-names; every sitemap's host, counts and dates, with a sample of URLs opened; that unknown URLs return 404; visible
-signs of search engine verification; and `llms.txt` and the IndexNow key file.
+names; whether the server turns away requests named as search and AI crawlers; every sitemap's host, counts and
+dates, with URLs opened to confirm they are live, canonical and current; that unknown URLs return 404 at the root
+and inside each section; visible signs of search engine verification; and `llms.txt` and the IndexNow key file.
+
+The script finds what can be measured. It does not replace reading: open the pages it samples, and read the
+sitemap's URLs with an eye for content that should not be public (sample events, test accounts, placeholder pages).
+A site can pass every automated check and still be offering invented content to search engines.
 
 Run it at the start of any technical, launch, AI visibility or monitoring job, and again after fixes. FAIL means fix
 before submitting; WARN means look and decide; INFO is a fact for the report. It reads public URLs only. It cannot
@@ -256,7 +262,8 @@ Follow `references/ai-search-visibility.md`. The work, in order of effect:
 5. Keep one consistent set of facts about the organisation, on the site and off it.
 6. Treat `llms.txt` honestly: cheap and harmless, not a lever.
 7. If the site has an API or MCP server for agents, list it in the registries and directories agents use.
-8. Build what others say about the site (phase 12).
+8. Map the third-party pages that answer the owner's key questions (who ranks, where the brand appears, what they
+   say about it), then build what others say about the site (phase 12).
 9. Measure with referrals, crawler logs, the engines' AI reports and a fixed, dated prompt set.
 
 ### Phase 12: Off-site authority

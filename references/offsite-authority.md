@@ -31,7 +31,8 @@ Earlier layers are cheaper and make the later ones more believable.
 
 **Layer 2: listings that already exist for the category**
 - Directories and marketplaces buyers in this market actually consult. Find them by searching the category and
-  noting which listing sites rank and which ones assistants cite.
+  noting which listing sites rank and which ones assistants cite (the source map in `ai-search-visibility.md`,
+  section 8, is the method).
 - Industry, trade and professional bodies; local chambers and startup ecosystems; app and plugin marketplaces.
 - Review platforms that fit the model: software review sites for software, travel and hospitality platforms for
   venues, general review platforms for consumer services, map reviews for local businesses.

@@ -43,8 +43,9 @@ Rules that keep this safe:
 ## 2. The readiness gate
 
 Submitting a sitemap is an invitation to index everything in it. Anything wrong at that moment gets indexed too,
-and is slow to undo. Pass this gate first. Run `python3 scripts/live_check.py <domain>` and then go through the list;
-the script covers the items marked (script).
+and is slow to undo. Pass this gate first. Run `python3 scripts/live_check.py <domain> --sample all` (every
+sitemap URL, sensible up to a few hundred; leave the option off for larger sites) and then go through the list. The
+script covers the items marked (script).
 
 **One address for the site**
 - [ ] The site answers on one origin. The other three variants (`http`/`https`, with and without `www`) redirect to
@@ -64,6 +65,14 @@ live responses; do not trust the docs, the config file or what the owner believe
 - [ ] Structured data describes real things. Fake Event, Product, Review, JobPosting or LocalBusiness markup is
       a spam-policy problem, not just clutter.
 - [ ] Push channels (IndexNow, the Indexing API, feeds) are off until the content is real.
+- [ ] Nothing expired is presented as current: ended events, closed jobs, discontinued products. Keep the page if
+      it is useful, but take it out of the sitemap and make sure its markup does not offer it as available. (script,
+      for events)
+
+How to tell sample content from real content when nobody has said: test accounts by name, images that ship with
+the site instead of being uploaded, a calendar that covers every holiday with generic venues, hosts or sellers the
+site's own descriptions never mention. Report the evidence and ask the owner to confirm item by item; only they
+know.
 
 If sample content must stay for now, keep it out: remove it from the sitemap **and** mark it `noindex` (a sitemap
 exclusion alone does not stop discovery through links). Say plainly when a launch is blocked on this.
@@ -73,7 +82,10 @@ exclusion alone does not stop discovery through links). Say plainly when a launc
       home page and sampled pages; compare with the page in a browser.) Check the home page specifically: it is often
       served by a different route from every other page and is the one that gets missed.
 - [ ] If crawlers are served prerendered HTML, it says the same thing visitors see.
-- [ ] Unknown URLs return 404 or 410, not a 200 page. (script)
+- [ ] Unknown URLs return 404 or 410, not a 200 page, at the root and inside every section. Sections are often
+      routed separately, so one can be right while another is not. (script)
+- [ ] The canonical is still correct after JavaScript runs. A client-side app can overwrite a correct server
+      canonical with its own configured address; check the rendered page in a browser.
 - [ ] Production is not blocked by robots.txt or `noindex`. Staging and preview hosts are blocked or behind a login.
       (script, for production)
 

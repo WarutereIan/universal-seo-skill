@@ -142,9 +142,26 @@ Do not recommend building one where a well-structured site and a sitemap already
 ## 8. What others say about the site
 
 For AI answers this often matters more than anything on the site itself, because assistants lean on independent
-sources when asked "what is the best ..." or "is X any good". See `offsite-authority.md` for the full list. The
-short version: real reviews on the platforms the market uses, accurate directory and profile entries, mentions in
-independent articles and comparisons, and answers in the communities where the audience asks questions.
+sources when asked "what is the best ..." or "is X any good". When a brand is missing from answers, the cause is
+more often here than in a technical block.
+
+**Map the sources before recommending anything.** For each question the owner cares about:
+
+1. Search it in the target market (Bing as well as Google, since several assistants draw on Bing) and list the top
+   results. Where an assistant can be queried, note the sources it cites.
+2. For each result record: who publishes it, whether they sell a competing product, its date, whether the brand
+   appears and in what position, and what facts it states about the brand (price, features, limits).
+3. Check the site's own page for that exact question: does one exist, how old is it, are its facts and outbound
+   links still good, and do other pages link to it? A stale page on the right topic is a common and fixable finding.
+4. Sort the results into: independent and worth an accurate correction or a pitch; competitor-owned (they will rank
+   themselves first, so move on); and missing (no page covers the question well, which is an opening).
+5. Note every outdated fact about the brand. Each one is a task: fix it at the source, and publish one citable page
+   of current facts (pricing, key numbers, dates) for writers and assistants to copy from.
+
+Save the table with the date and market. It is the evidence behind the off-site plan and the baseline to compare
+against later. Then see `offsite-authority.md` for the work itself: real reviews on the platforms the market uses,
+accurate directory and profile entries, mentions in independent articles and comparisons, and answers in the
+communities where the audience asks questions.
 
 ## 9. Measuring
 

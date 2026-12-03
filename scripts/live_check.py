@@ -7,7 +7,7 @@ submitted to search engines, and that are worth re-asking after every deploy tha
   1. Does the site answer on one host, and do the other host variants redirect to it?
   2. Do the home page's canonical, og:url and robots rules agree with that host?
   3. Do crawlers get real HTML, or an empty JavaScript shell?
-  4. Is robots.txt sane, and which AI crawlers does it name?
+  4. Is robots.txt sane, which AI crawlers does it name, and does the server turn any crawler away?
   5. Do the sitemaps load, use the same host, and list live, indexable, canonical URLs?
   6. Does an unknown URL return 404, or a "soft 404" page with status 200?
   7. Is there any visible sign the site is verified with Google, Bing or Yandex?
@@ -17,7 +17,7 @@ Usage:
   python3 live_check.py example.com
   python3 live_check.py example.com /pricing /blog/some-post     # also inspect these pages
   python3 live_check.py example.com --indexnow-key 0123abcd...   # check the IndexNow key file
-  python3 live_check.py example.com --sample 12 --json out.json  # sample more sitemap URLs, save the evidence
+  python3 live_check.py example.com --sample all --json out.json # open every sitemap URL, save the evidence
 
 Needs python3 and curl (curl does the fetching, so system proxies and certificates just work).
 Exit code: 0 no failures, 1 at least one FAIL, 2 the site could not be reached.
@@ -29,6 +29,7 @@ Tag Manager, index coverage, manual actions), field performance data, and pages 
 from __future__ import annotations
 
 import argparse
+import datetime
 import gzip
 import json
 import os
@@ -39,6 +40,8 @@ import string
 import subprocess
 import sys
 import tempfile
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -67,8 +70,24 @@ VERIFY_META = {
 }
 
 # Words in a URL path that usually mean test or placeholder content has reached the sitemap.
-PLACEHOLDER = re.compile(r"(^|[/_.-])(test|testing|sample|demo|dummy|lorem|placeholder|staging|untitled|draft|"
-                         r"hello-world|sample-page)([/_.-]|$)", re.I)
+# Matched at the start of a path segment only, so /ab-test-calculator and /best-friends-test are left alone.
+PLACEHOLDER = re.compile(r"(^|/)(test|testing|tester|testers|sample|dummy|lorem|lorem-ipsum|placeholder|staging|"
+                         r"untitled|hello-world|sample-page)([/_.-]|$)", re.I)
+
+# Asking for the home page under these names shows whether a firewall or CDN turns a crawler away regardless of what
+# robots.txt says. A refusal here is certain; a 200 is not proof, because real crawlers are also checked by IP address.
+PROBE_AGENTS = [
+    ("Bingbot", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"),
+    ("GPTBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)"),
+    ("OAI-SearchBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; OAI-SearchBot/1.0; "
+                      "+https://openai.com/searchbot)"),
+    ("ChatGPT-User", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ChatGPT-User/1.0; "
+                     "+https://openai.com/bot)"),
+    ("ClaudeBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0; "
+                  "+claudebot@anthropic.com)"),
+    ("PerplexityBot", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; "
+                      "+https://perplexity.ai/perplexitybot)"),
+]
 
 RESULTS: list[dict] = []
 COUNTS = {"PASS": 0, "WARN": 0, "FAIL": 0, "INFO": 0}
@@ -218,6 +237,29 @@ class Page(HTMLParser):
             except ValueError:
                 bad += 1
         return found, bad
+
+    def ended_event(self) -> str:
+        """The end (or start) date of the page's own Event markup when that date has passed, else ''.
+
+        Only top-level items count, so a listing page that mentions past events is not mistaken for one.
+        """
+        today = datetime.date.today().isoformat()
+        for block in self.jsonld:
+            try:
+                data = json.loads(block)
+            except ValueError:
+                continue
+            items = data if isinstance(data, list) else [data]
+            items += [g for d in items if isinstance(d, dict) for g in (d.get("@graph") or []) if isinstance(g, dict)]
+            for node in items:
+                if not isinstance(node, dict):
+                    continue
+                t = node.get("@type")
+                if any(isinstance(x, str) and x.endswith("Event") for x in (t if isinstance(t, list) else [t])):
+                    when = str(node.get("endDate") or node.get("startDate") or "")[:10]
+                    if re.match(r"\d{4}-\d{2}-\d{2}$", when) and when < today:
+                        return when
+        return ""
 
     def noindex(self, headers: dict[str, str]) -> bool:
         rules = ",".join([self.meta.get("robots", ""), self.meta.get("googlebot", ""), headers.get("x-robots-tag", "")])
@@ -396,6 +438,29 @@ def check_robots(preferred: str) -> list[str]:
     return maps
 
 
+def check_crawler_access(preferred: str, home: Page | None) -> None:
+    """Does the server answer named crawlers the way it answers Googlebot?"""
+    base = home.words if home else 0
+    refused, thin, fine = [], [], []
+    for name, ua in PROBE_AGENTS:
+        r = fetch(preferred + "/", ua)
+        if r.error or r.status != 200:
+            refused.append(f"{name} ({r.error or r.status})")
+        elif base >= 60 and Page(r.text).words < 0.5 * base:
+            thin.append(name)
+        else:
+            fine.append(name)
+    if refused:
+        say("WARN", f"The server turned away requests named as: {', '.join(refused)}. Check the firewall, CDN or bot "
+                    "protection: it may be blocking crawlers that robots.txt allows.")
+    if thin:
+        say("WARN", f"These crawlers get much less text than Googlebot on the home page: {', '.join(thin)}. "
+                    "If crawlers are served prerendered HTML, the list of crawlers may be out of date.")
+    if fine:
+        say("PASS" if not refused and not thin else "INFO",
+            f"Home page answers 200, with as much text as Googlebot gets, for: {', '.join(fine)}")
+
+
 def parse_sitemap(r: Resp):
     body = r.body
     if body[:2] == b"\x1f\x8b":
@@ -422,7 +487,7 @@ def parse_sitemap(r: Resp):
     return kind, entries
 
 
-def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> None:
+def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> list[str]:
     section("4. Sitemaps")
     if not maps:
         for guess in ("/sitemap.xml", "/sitemap_index.xml"):
@@ -433,7 +498,7 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
     if not maps:
         say("WARN", "No sitemap found at /sitemap.xml or /sitemap_index.xml, so there is nothing to submit. "
                     "A small, well-linked site can do without one; anything larger should have one.")
-        return
+        return []
     files: list[tuple[str, list[tuple[str, str]]]] = []
     queue, seen = list(maps), set()
     while queue and len(seen) < limit:
@@ -460,7 +525,7 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
         say("INFO", f"Stopped after {limit} sitemap files; {len(queue)} more were not read (raise --max-sitemaps).")
     urls = [(loc, lm) for _, entries in files for loc, lm in entries]
     if not urls:
-        return
+        return []
     say("INFO", f"{len(urls)} URL(s) in {len(files)} sitemap file(s)")
     wrong = [loc for loc, _ in urls if origin(loc) != preferred]
     if wrong:
@@ -487,41 +552,71 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
                 picks.append(entries[i][0])
         if len(picks) >= sample:
             break
-    print(f"  Sampling {len(picks)} sitemap URL(s):")
-    for u in picks:
-        r = fetch(u)
+    whole = len(picks) == len(urls)
+    print(f"  Opening {'all ' if whole else ''}{len(picks)} sitemap URL(s):")
+    quiet = len(picks) > 12  # a long run prints only what needs attention, then a count
+    good = ended = 0
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        fetched = list(pool.map(fetch, picks))
+    for u, r in zip(picks, fetched):
         if r.error or r.status != 200:
             extra = f" to {r.headers.get('location')}" if r.headers.get("location") else ""
             say("FAIL", f"{u} returns {r.error or r.status}{extra}. A sitemap should list only live final URLs.")
             continue
         p = Page(r.text)
+        past = p.ended_event()
+        if past:
+            ended += 1
         if p.noindex(r.headers):
             say("FAIL", f"{u} is in the sitemap but set to noindex.")
         elif p.canonical and not same_url(p.canonical[0], u):
             say("WARN", f"{u} is in the sitemap but its canonical is {p.canonical[0]}")
         elif p.words < 60:
             say("WARN", f"{u} loads, but a crawler gets only about {p.words} words of text.")
+        elif past and not quiet:
+            say("WARN", f"{u} is in the sitemap with Event markup for a date that has passed ({past}).")
         else:
-            types, _ = p.types()
-            say("PASS", f"{u} (200, self canonical, {p.words} words, {', '.join(types[:4]) or 'no structured data'})")
+            good += 1
+            if not quiet:
+                types, _ = p.types()
+                say("PASS", f"{u} (200, self canonical, {p.words} words, "
+                            f"{', '.join(types[:4]) or 'no structured data'})")
+    if quiet:
+        say("PASS", f"{good} of {len(picks)} opened URL(s) load with a self canonical and real text")
+    if ended and (quiet or ended > 1):
+        say("WARN", f"{ended} of {len(picks)} opened URL(s) carry Event markup for a date that has passed. Keep the "
+                    "pages if they are useful, but take ended events out of the sitemap and make sure they do not "
+                    "offer tickets as available.")
+    return [loc for loc, _ in urls]
 
 
-def check_not_found(preferred: str) -> None:
+def check_not_found(preferred: str, urls: list[str]) -> None:
+    """Unknown URLs should return 404, at the root and inside each section (sections are often routed separately)."""
     section("5. Unknown URLs")
-    junk = "".join(random.choice(string.ascii_lowercase) for _ in range(14))
-    r = fetch(f"{preferred}/{junk}-live-check")
-    if r.error:
-        say("WARN", f"Could not test an unknown URL: {r.error}")
-    elif r.status in (404, 410):
-        say("PASS", f"An unknown URL returns {r.status}")
-    elif r.status == 200:
-        if Page(r.text).noindex(r.headers):
-            say("WARN", "An unknown URL returns 200 with noindex. A real 404 status is clearer to crawlers.")
+    firsts = Counter(parts[0] for parts in (urlsplit(u).path.strip("/").split("/") for u in urls) if len(parts) > 1)
+    prefixes = ["/"] + [f"/{name}/" for name, n in firsts.most_common(8) if n >= 2]
+    junk = "".join(random.choice(string.ascii_lowercase) for _ in range(14)) + "-live-check"
+    ok, soft, masked, other = [], [], [], []
+    for prefix in prefixes:
+        r = fetch(preferred + prefix + junk)
+        if r.error:
+            other.append(f"{prefix} ({r.error})")
+        elif r.status in (404, 410):
+            ok.append(prefix)
+        elif r.status == 200:
+            (masked if Page(r.text).noindex(r.headers) else soft).append(prefix)
         else:
-            say("FAIL", "An unknown URL returns 200 (a soft 404). Mistyped and removed URLs can be indexed as pages. "
-                        "Return 404, or at least noindex.")
-    else:
-        say("INFO", f"An unknown URL returns {r.status} {r.headers.get('location', '')}".strip())
+            other.append(f"{prefix} ({r.status} {r.headers.get('location', '')})".replace(" )", ")"))
+    if ok:
+        say("PASS", f"An unknown URL returns 404 under: {', '.join(ok)}")
+    if soft:
+        say("FAIL", f"An unknown URL returns 200 (a soft 404) under: {', '.join(soft)}. Mistyped and removed URLs "
+                    "there can be indexed as pages. Return 404, or at least noindex.")
+    if masked:
+        say("WARN", f"An unknown URL returns 200 with noindex under: {', '.join(masked)}. A real 404 status is "
+                    "clearer to crawlers.")
+    if other:
+        say("INFO", f"An unknown URL returned something else under: {', '.join(other)}")
 
 
 def dns_txt(name: str, use_doh: bool) -> list[str] | None:
@@ -616,7 +711,9 @@ def main() -> int:
     ap.add_argument("site", help="domain or URL, e.g. example.com or https://www.example.com")
     ap.add_argument("paths", nargs="*", help="extra pages to inspect, e.g. /pricing")
     ap.add_argument("--indexnow-key", help="check that /KEY.txt is served and holds the key")
-    ap.add_argument("--sample", type=int, default=6, help="how many sitemap URLs to open (default 6)")
+    ap.add_argument("--sample", default=6, type=lambda v: 10**9 if v == "all" else int(v),
+                    help="how many sitemap URLs to open: a number, or 'all' (default 6). Use 'all' on a site "
+                         "with up to a few hundred URLs")
     ap.add_argument("--max-sitemaps", type=int, default=30, help="how many sitemap files to read (default 30)")
     ap.add_argument("--no-dns", action="store_true",
                     help="do not fall back to a public DNS-over-HTTPS lookup for TXT records")
@@ -632,8 +729,9 @@ def main() -> int:
         return 2
     home = check_home(preferred)
     maps = check_robots(preferred)
-    check_sitemaps(preferred, maps, args.sample, args.max_sitemaps)
-    check_not_found(preferred)
+    check_crawler_access(preferred, home)
+    urls = check_sitemaps(preferred, maps, args.sample, args.max_sitemaps)
+    check_not_found(preferred, urls)
     check_verification(preferred, host, home, not args.no_dns)
     check_ai_files(preferred, args.indexnow_key)
     if args.paths:

@@ -45,12 +45,16 @@ Verify this on the live site. Documentation and config files say what was intend
 
 ## 3. Crawling and indexing
 - Important pages return 200. Find redirect chains, loops, 404s, soft 404s and orphan pages.
-- Unknown URLs return 404 or 410. A single-page app that answers 200 for every path creates soft 404s at scale.
+- Unknown URLs return 404 or 410, at the root and within each section (the script tests both). A single-page app
+  that answers 200 for every path creates soft 404s at scale.
+- Expired items (ended events, closed jobs, discontinued products) leave the sitemap, and their markup stops
+  describing them as available.
 - `noindex` (meta robots or `X-Robots-Tag`) is on the pages that should have it and no others. A `noindex` only
   works when the page can be crawled; a robots.txt block hides it from the crawler.
 - A robots.txt block stops crawling, not indexing: a blocked URL that others link to can still appear, without content.
 - Each page has one canonical, absolute, pointing at itself or its true primary version, and it does not
-  contradict the redirect or the sitemap.
+  contradict the redirect or the sitemap. Check it in the server HTML and again in the rendered page: a client-side
+  app can replace a correct canonical with one built from its own configured address.
 - No sample, test or placeholder content is indexable.
 - Use URL Inspection on a representative URL of each template when Search Console access exists.
 
