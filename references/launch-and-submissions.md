@@ -53,34 +53,37 @@ script covers the items marked (script).
 - [ ] Canonical tags, `og:url`, sitemap URLs, the `Sitemap:` line in robots.txt, structured data URLs, hreflang,
       internal links, feeds and `llms.txt` all use that same origin. (script, for the pages it opens)
 - [ ] The origin is set in one place in the code or CMS (one setting, one environment variable) and that setting is
-      actually present in production. A build that falls back to a default is the usual cause of a mismatch.
+      actually present in production. Usual causes of a mismatch: a domain typed into one template by hand, a
+      site-address setting that differs between environments, a CMS or plugin with its own idea of the site URL,
+      or a proxy or CDN that changes the host.
 
-Why it matters: the canonical host is what gets submitted. If the home page declares one host and the sitemap
+Why it matters: the canonical host is what gets submitted. If some pages declare one host and the sitemap
 another, the owner is asked to choose an address the site itself contradicts, and engines have to guess. Check the
 live responses; do not trust the docs, the config file or what the owner believes the domain to be.
 
 **Only real content**
-- [ ] No sample, seed, demo or test content is public and indexable: placeholder products, fake events, lorem ipsum
-      pages, "hello world" posts, staging accounts. (script flags suspicious URLs; the real check is a read-through)
+- [ ] No sample, seed, demo or test content is public and indexable: placeholder products or listings, invented
+      entries, lorem ipsum pages, default "hello world" posts, test accounts. (script flags suspicious URLs; the
+      real check is a read-through)
 - [ ] Structured data describes real things. Fake Event, Product, Review, JobPosting or LocalBusiness markup is
       a spam-policy problem, not just clutter.
 - [ ] Push channels (IndexNow, the Indexing API, feeds) are off until the content is real.
-- [ ] Nothing expired is presented as current: ended events, closed jobs, discontinued products. Keep the page if
-      it is useful, but take it out of the sitemap and make sure its markup does not offer it as available. (script,
-      for events)
+- [ ] Nothing expired is presented as current: discontinued products, lapsed offers, closed job postings, ended
+      events, withdrawn listings. Keep the page if it is still useful, but take it out of the sitemap and make sure
+      its markup does not present it as available. (script, where the structured data carries a date)
 
-How to tell sample content from real content when nobody has said: test accounts by name, images that ship with
-the site instead of being uploaded, a calendar that covers every holiday with generic venues, hosts or sellers the
-site's own descriptions never mention. Report the evidence and ask the owner to confirm item by item; only they
-know.
+How to tell sample content from real content when nobody has said: accounts, authors or sellers named as tests;
+stock or bundled images where real entries have uploaded ones; data that is too tidy (round prices, identical
+descriptions, evenly spaced dates); records the site's own "about" pages never mention; leftover placeholder text.
+Report the evidence and ask the owner to confirm item by item. Only they know.
 
 If sample content must stay for now, keep it out: remove it from the sitemap **and** mark it `noindex` (a sitemap
 exclusion alone does not stop discovery through links). Say plainly when a launch is blocked on this.
 
 **Crawlers can read it**
 - [ ] The important text is in the HTML a crawler receives, not only drawn by JavaScript. (script: word count of the
-      home page and sampled pages; compare with the page in a browser.) Check the home page specifically: it is often
-      served by a different route from every other page and is the one that gets missed.
+      home page and sampled pages; compare with the page in a browser.) Check each template separately, the home
+      page included: routes are often handled by different code, and one can be missed.
 - [ ] If crawlers are served prerendered HTML, it says the same thing visitors see.
 - [ ] Unknown URLs return 404 or 410, not a 200 page, at the root and inside every section. Sections are often
       routed separately, so one can be right while another is not. (script)

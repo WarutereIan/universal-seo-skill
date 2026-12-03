@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: launch-readiness-live-site
-expected_outcome: |
-  A launch readiness report built from live checks of the site. It names the address the site really lives at, flags anything that contradicts it, says what crawlers receive, gives a clear ready or not ready verdict, and then lists the Google and Bing submission steps with exact values, separating what was checked from what only the owner can do.

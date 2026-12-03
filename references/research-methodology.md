@@ -211,9 +211,9 @@ Also estimate effort, content dependency, technical dependency, and confidence.
 
 A broad high-volume phrase can be a poor early target if the SERP is dominated by major brands or the site lacks authority. A more specific phrase can be a better first opportunity when the site has a credible, differentiated answer.
 
-## 10. How the BMB example generalises
+## 10. A worked example: a site with two audiences
 
-For an event platform, the site understanding step revealed two distinct audience journeys:
+For one event platform, the site understanding step revealed two distinct audience journeys:
 - People looking for events, experiences, venues, and tickets.
 - Organisers looking for tools to publish events, register attendees, sell tickets, and manage entry.
 
@@ -224,7 +224,7 @@ That led to two search-demand engines rather than one generic "events" keyword l
 - Validate terms against market-specific SERPs and tools.
 - Map clusters to pages that can genuinely satisfy them.
 
-For another site, replace "attendees and organisers" with its actual audiences. Do not reuse BMB's event keywords or page architecture unless the new business independently warrants them.
+For another site, replace "attendees and organisers" with its actual audiences. Do not carry one site's keywords or page architecture over to another unless the new business independently warrants them.
 
 ## 11. Suggested research spreadsheet fields
 

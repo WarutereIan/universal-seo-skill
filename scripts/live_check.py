@@ -71,7 +71,7 @@ VERIFY_META = {
 
 # Words in a URL path that usually mean test or placeholder content has reached the sitemap.
 # Matched at the start of a path segment only, so /ab-test-calculator and /best-friends-test are left alone.
-PLACEHOLDER = re.compile(r"(^|/)(test|testing|tester|testers|sample|dummy|lorem|lorem-ipsum|placeholder|staging|"
+PLACEHOLDER = re.compile(r"(^|/)(test|testing|sample|dummy|lorem|lorem-ipsum|placeholder|staging|"
                          r"untitled|hello-world|sample-page)([/_.-]|$)", re.I)
 
 # Asking for the home page under these names shows whether a firewall or CDN turns a crawler away regardless of what
@@ -238,12 +238,19 @@ class Page(HTMLParser):
                 bad += 1
         return found, bad
 
-    def ended_event(self) -> str:
-        """The end (or start) date of the page's own Event markup when that date has passed, else ''.
+    def expired(self) -> str:
+        """What the page's own structured data says has run out, as 'kind date', else ''.
 
-        Only top-level items count, so a listing page that mentions past events is not mistaken for one.
+        Covers the dated types sites of any kind publish: an Event that has ended, a JobPosting past its
+        validThrough, an Offer past its priceValidUntil. Only top-level items count, so a listing page that
+        mentions old entries is not mistaken for one.
         """
         today = datetime.date.today().isoformat()
+
+        def past(value) -> str:
+            when = str(value or "")[:10]
+            return when if re.match(r"\d{4}-\d{2}-\d{2}$", when) and when < today else ""
+
         for block in self.jsonld:
             try:
                 data = json.loads(block)
@@ -255,10 +262,17 @@ class Page(HTMLParser):
                 if not isinstance(node, dict):
                     continue
                 t = node.get("@type")
-                if any(isinstance(x, str) and x.endswith("Event") for x in (t if isinstance(t, list) else [t])):
-                    when = str(node.get("endDate") or node.get("startDate") or "")[:10]
-                    if re.match(r"\d{4}-\d{2}-\d{2}$", when) and when < today:
-                        return when
+                kinds = [x for x in (t if isinstance(t, list) else [t]) if isinstance(x, str)]
+                if any(k.endswith("Event") for k in kinds):
+                    when = past(node.get("endDate") or node.get("startDate"))
+                    if when:
+                        return f"event ended {when}"
+                if "JobPosting" in kinds and past(node.get("validThrough")):
+                    return f"job posting closed {past(node.get('validThrough'))}"
+                offers = node.get("offers")
+                for offer in (offers if isinstance(offers, list) else [offers]):
+                    if isinstance(offer, dict) and past(offer.get("priceValidUntil")):
+                        return f"offer valid until {past(offer.get('priceValidUntil'))}"
         return ""
 
     def noindex(self, headers: dict[str, str]) -> bool:
@@ -555,7 +569,7 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
     whole = len(picks) == len(urls)
     print(f"  Opening {'all ' if whole else ''}{len(picks)} sitemap URL(s):")
     quiet = len(picks) > 12  # a long run prints only what needs attention, then a count
-    good = ended = 0
+    good = stale = 0
     with ThreadPoolExecutor(max_workers=6) as pool:
         fetched = list(pool.map(fetch, picks))
     for u, r in zip(picks, fetched):
@@ -564,9 +578,9 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
             say("FAIL", f"{u} returns {r.error or r.status}{extra}. A sitemap should list only live final URLs.")
             continue
         p = Page(r.text)
-        past = p.ended_event()
+        past = p.expired()
         if past:
-            ended += 1
+            stale += 1
         if p.noindex(r.headers):
             say("FAIL", f"{u} is in the sitemap but set to noindex.")
         elif p.canonical and not same_url(p.canonical[0], u):
@@ -574,7 +588,7 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
         elif p.words < 60:
             say("WARN", f"{u} loads, but a crawler gets only about {p.words} words of text.")
         elif past and not quiet:
-            say("WARN", f"{u} is in the sitemap with Event markup for a date that has passed ({past}).")
+            say("WARN", f"{u} is in the sitemap, and its structured data says it has run out ({past}).")
         else:
             good += 1
             if not quiet:
@@ -583,10 +597,11 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
                             f"{', '.join(types[:4]) or 'no structured data'})")
     if quiet:
         say("PASS", f"{good} of {len(picks)} opened URL(s) load with a self canonical and real text")
-    if ended and (quiet or ended > 1):
-        say("WARN", f"{ended} of {len(picks)} opened URL(s) carry Event markup for a date that has passed. Keep the "
-                    "pages if they are useful, but take ended events out of the sitemap and make sure they do not "
-                    "offer tickets as available.")
+    if stale and (quiet or stale > 1):
+        say("WARN", f"{stale} of {len(picks)} opened URL(s) carry structured data for something that has run out "
+                    "(an ended event, a closed job posting, an offer past its date). Keep the pages that are still "
+                    "useful, but take expired items out of the sitemap and make sure the markup does not present "
+                    "them as current.")
     return [loc for loc, _ in urls]
 
 

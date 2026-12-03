@@ -72,7 +72,7 @@ HTML the server returns and little else. So treat server HTML as the requirement
 indexed by Google and still be blank to an assistant.
 
 - Fetch key pages without JavaScript (`curl`, or the script's word counts) and read what comes back.
-- Check the home page on its own. It is often routed differently from the rest of the site.
+- Check each template, the home page included. Routes are often handled by different code.
 - Fix with server rendering, static generation, or prerendered HTML for crawlers that says the same thing visitors
   see. Whichever it is, keep it generated from the same source as the visible page so the two cannot drift.
 

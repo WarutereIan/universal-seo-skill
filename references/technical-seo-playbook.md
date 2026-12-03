@@ -34,9 +34,10 @@ Contents:
 - Exactly one origin serves the site. `http` and `https`, with and without `www`, all reach it by a permanent
   redirect (301 or 308), ideally in one hop.
 - Canonical tags, `og:url`, sitemap URLs, robots.txt `Sitemap:` lines, structured data, hreflang and internal links
-  all use that origin, on every template. Check the home page separately from the rest.
-- The origin comes from one setting, and production actually has it. A fallback default baked into the build is
-  the usual culprit when one page disagrees with the others.
+  all use that origin, on every template. Check each template, not one representative page.
+- The origin comes from one setting, and production actually has it. When one page disagrees with the others,
+  look for a domain typed into a template, a setting that differs between environments, a CMS or plugin with its
+  own site URL, or a proxy that changes the host.
 - Trailing slashes, letter case and `index.html` variants resolve to one form.
 - Tracking and filter parameters do not create indexable duplicates.
 - Preview, staging and old domains are redirected, blocked by a login, or `noindex`.
@@ -47,8 +48,8 @@ Verify this on the live site. Documentation and config files say what was intend
 - Important pages return 200. Find redirect chains, loops, 404s, soft 404s and orphan pages.
 - Unknown URLs return 404 or 410, at the root and within each section (the script tests both). A single-page app
   that answers 200 for every path creates soft 404s at scale.
-- Expired items (ended events, closed jobs, discontinued products) leave the sitemap, and their markup stops
-  describing them as available.
+- Expired items (discontinued products, lapsed offers, closed job postings, ended events) leave the sitemap, and
+  their markup stops describing them as available.
 - `noindex` (meta robots or `X-Robots-Tag`) is on the pages that should have it and no others. A `noindex` only
   works when the page can be crawled; a robots.txt block hides it from the crawler.
 - A robots.txt block stops crawling, not indexing: a blocked URL that others link to can still appear, without content.
@@ -67,8 +68,8 @@ Verify this on the live site. Documentation and config files say what was intend
   use: the crawler page must say what visitors see (same title, headings, text, prices, links), it should be built
   from the same data and content files so it cannot drift, and the list of crawlers it is served to must be kept
   current.
-- Check for templates the workaround misses. The home page is the classic case: a static file often wins over the
-  rewrite rule that handles every other path.
+- Check for templates the workaround misses. Any route served by a different mechanism from the rest (a static
+  file, a separate app, a cached page) can fall outside it.
 - Links are real `<a href>` elements, not click handlers.
 - Lazy-loaded content does not depend on scrolling or interaction to appear.
 

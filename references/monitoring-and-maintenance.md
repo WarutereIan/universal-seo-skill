@@ -1,7 +1,7 @@
 # Monitoring and Maintenance
 
-SEO work decays quietly: a deploy drops a canonical, a setting falls back to a default, a sitemap keeps listing
-pages that were removed. This is the routine that catches it. Read it when asked to check on a site's SEO health,
+SEO work decays quietly: a deploy drops a canonical, a setting is lost in a move between environments, a sitemap
+keeps listing pages that were removed. This is the routine that catches it. Read it when asked to check on a site's SEO health,
 after a deploy that touched SEO, when traffic has dropped, or when setting up a recurring review.
 
 ## 1. After every deploy that touches routing, templates, head tags, robots or sitemaps

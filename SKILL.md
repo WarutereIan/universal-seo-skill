@@ -44,8 +44,9 @@ live site against it. Where they disagree, say so and correct the documentation 
 2. **Research the real site.** Inspect its pages, navigation, copy, offerings, geography, content and conversion
    paths. Do not claim to have audited pages that could not be accessed.
 3. **Verify on the live site, not from documents.** Config files, docs and the owner's memory say what was intended.
-   Responses from the live site say what is true, and the two drift apart. A setting that falls back to a default,
-   a rewrite rule that one route escapes, a sitemap that grew a section: none of these are visible in the plan.
+   Responses from the live site say what is true, and the two drift apart: a redirect changed at the host or CDN,
+   a plugin or setting that rewrites canonicals, a template that lost its text, a staging rule that reached
+   production. None of these are visible in the plan.
    Run `scripts/live_check.py` and read real responses before stating that anything is in place.
 4. **Model search demand from user problems and language.** Start with audiences, jobs to be done, products,
    problems, use cases, locations, alternatives and decision stages.
@@ -88,7 +89,8 @@ dates, with URLs opened to confirm they are live, canonical and current; that un
 and inside each section; visible signs of search engine verification; and `llms.txt` and the IndexNow key file.
 
 The script finds what can be measured. It does not replace reading: open the pages it samples, and read the
-sitemap's URLs with an eye for content that should not be public (sample events, test accounts, placeholder pages).
+sitemap's URLs with an eye for content that should not be public (sample or seed records, test accounts,
+placeholder pages).
 A site can pass every automated check and still be offering invented content to search engines.
 
 Run it at the start of any technical, launch, AI visibility or monitoring job, and again after fixes. FAIL means fix
@@ -197,9 +199,9 @@ and international; AI crawler access; migrations.
 Two checks deserve particular care because they are common, serious and invisible in the code:
 
 - **Host consistency.** The site must answer on one origin, and the canonical tags, sitemap, robots.txt and social
-  tags must all name that same origin on every template. Check the home page on its own.
-- **What crawlers actually receive.** For a JavaScript application, fetch pages without JavaScript and read the
-  result. A workaround that covers most routes often misses one.
+  tags must all name that same origin on every template. Check each template, not one representative page.
+- **What crawlers actually receive.** Fetch each template without JavaScript and read the result. Where the site
+  relies on JavaScript or on special handling for crawlers, one route is easily left out.
 
 Every finding carries its URL or template, evidence, severity, fix, owner and how the fix will be verified. Do not
 imply that structured data guarantees rich results or rankings.
