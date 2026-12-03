@@ -1,78 +1,144 @@
 # Technical SEO Playbook
 
-This is a practical audit checklist, not a claim that every item applies to every site. Mark each item **Pass / Issue / Not checked / N/A**, add evidence, severity, owner, and proposed fix.
+A practical audit checklist, not a claim that every item applies to every site. Mark each item
+**Pass / Issue / Not checked / N/A**, and for every issue record the URL or template, the evidence, the severity,
+the owner and the fix.
+
+Start with `python3 scripts/live_check.py <domain> <a path per template>`. It settles sections 2 and 3 and parts of
+4, 5 and 8 from outside in about a minute, and its output is evidence you can quote. Everything it cannot see
+(Search Console data, field performance, pages behind a login) stays "Not checked" until someone looks.
+
+Contents:
+1. Access and baseline
+2. One address for the site
+3. Crawling and indexing
+4. Rendering and JavaScript
+5. Sitemaps and robots.txt
+6. On-page
+7. Architecture and internal links
+8. Structured data
+9. Performance and mobile
+10. Local and international
+11. AI crawler access
+12. Migrations and changes
+13. Severity model
 
 ## 1. Access and baseline
-- Confirm domain/property ownership in Google Search Console.
-- Confirm analytics property and conversion events.
-- Record current organic clicks, impressions, CTR, average position, landing sessions, and conversions.
-- Record sitemap URLs, indexed page count, and known migrations.
-- Confirm staging environments are blocked from indexing and production is not accidentally blocked.
+- Confirm who owns the domain, DNS, hosting, the CMS or repository, Search Console, Bing Webmaster Tools and analytics.
+- Record current organic clicks, impressions, CTR, average position, landing sessions and conversions, with the date.
+- Record sitemap URLs, indexed page count and any known migrations.
+- Note how the site is built and deployed: framework, rendering model, where head tags, redirects, robots.txt and
+  sitemaps are generated, and which settings or environment variables they depend on.
 
-## 2. Crawl and indexation
-- Check robots.txt for unintended disallow rules.
-- Check XML sitemap validity, canonical URLs, status codes, and last-modified accuracy.
-- Ensure important indexable pages return 200.
-- Identify redirect chains, loops, 404s, soft 404s, and orphan pages.
-- Check meta robots and X-Robots-Tag directives.
-- Ensure canonicals point to the preferred URL and are not contradictory.
-- Review duplicate content from parameters, filters, sorting, tracking parameters, trailing slashes, and alternate hostnames.
-- Use Search Console URL Inspection on representative templates.
+## 2. One address for the site
+- Exactly one origin serves the site. `http` and `https`, with and without `www`, all reach it by a permanent
+  redirect (301 or 308), ideally in one hop.
+- Canonical tags, `og:url`, sitemap URLs, robots.txt `Sitemap:` lines, structured data, hreflang and internal links
+  all use that origin, on every template. Check the home page separately from the rest.
+- The origin comes from one setting, and production actually has it. A fallback default baked into the build is
+  the usual culprit when one page disagrees with the others.
+- Trailing slashes, letter case and `index.html` variants resolve to one form.
+- Tracking and filter parameters do not create indexable duplicates.
+- Preview, staging and old domains are redirected, blocked by a login, or `noindex`.
 
-## 3. Rendering and mobile
-- Confirm core content and links are available to crawlers after rendering.
-- Test important pages with URL Inspection and rendered HTML.
-- Check mobile layout, navigation, forms, buttons, overlays, and interstitials.
-- Check Core Web Vitals using field data where available; lab tests help diagnose but are not the same as field data.
-- Review image dimensions, modern formats, compression, responsive sources, and lazy loading.
-- Avoid lazy-loading above-the-fold hero/LCP images.
+Verify this on the live site. Documentation and config files say what was intended; responses say what is true.
 
-## 4. On-page
-- Unique, descriptive title tags.
-- Useful meta descriptions that accurately summarise the page.
-- One clear main heading and logical subheadings.
+## 3. Crawling and indexing
+- Important pages return 200. Find redirect chains, loops, 404s, soft 404s and orphan pages.
+- Unknown URLs return 404 or 410. A single-page app that answers 200 for every path creates soft 404s at scale.
+- `noindex` (meta robots or `X-Robots-Tag`) is on the pages that should have it and no others. A `noindex` only
+  works when the page can be crawled; a robots.txt block hides it from the crawler.
+- A robots.txt block stops crawling, not indexing: a blocked URL that others link to can still appear, without content.
+- Each page has one canonical, absolute, pointing at itself or its true primary version, and it does not
+  contradict the redirect or the sitemap.
+- No sample, test or placeholder content is indexable.
+- Use URL Inspection on a representative URL of each template when Search Console access exists.
+
+## 4. Rendering and JavaScript
+- The main heading, text and links of each template are present in the HTML the server returns. Fetch without
+  JavaScript and read the result.
+- Google renders JavaScript, but later than it crawls; many other crawlers, including most AI crawlers, should be
+  assumed not to. Server rendering, static generation or hydration of server HTML is the durable answer.
+- Serving prerendered HTML to crawlers only is a workaround Google tolerates rather than recommends. If it is in
+  use: the crawler page must say what visitors see (same title, headings, text, prices, links), it should be built
+  from the same data and content files so it cannot drift, and the list of crawlers it is served to must be kept
+  current.
+- Check for templates the workaround misses. The home page is the classic case: a static file often wins over the
+  rewrite rule that handles every other path.
+- Links are real `<a href>` elements, not click handlers.
+- Lazy-loaded content does not depend on scrolling or interaction to appear.
+
+## 5. Sitemaps and robots.txt
+- Sitemaps load, parse, and list only final, indexable, canonical URLs on the preferred origin. At most 50,000 URLs
+  and 50 MB uncompressed per file; an index file for more.
+- `lastmod` is the real date of the last meaningful change, or absent. Engines stop trusting it when every URL
+  carries today's date. `priority` and `changefreq` are ignored by Google.
+- New or changed page types appear in the sitemap automatically, without someone editing a list.
+- robots.txt returns 200 as plain text, is under 500 KiB, names the sitemap by full URL, and blocks only what should
+  not be crawled (private areas, internal search, endless filter combinations).
+- Check robots.txt on production and on staging. Each should be right for its own purpose.
+
+## 6. On-page
+- Unique, descriptive title on every page; a meta description that accurately summarises it.
+- One clear main heading and a logical order of subheadings.
 - Descriptive, stable URLs.
-- Content that answers the intent fully and distinctly.
-- Useful alt text for informative images; empty alt for decorative images.
+- Content that answers the intent fully and is distinct from other pages on the site.
+- Alt text on images that carry information; empty alt on decorative ones.
 - Descriptive anchor text and contextual internal links.
-- Breadcrumbs where useful.
-- No keyword stuffing or repetitive boilerplate.
+- Social tags (`og:title`, `og:description`, `og:image`, `og:url`) so shared links look right.
+- No keyword stuffing or repeated boilerplate.
 
-## 5. Architecture and internal links
-- Important pages reachable through crawlable links.
-- Logical topical groupings and navigation.
-- Related pages link to one another naturally.
-- No important orphan pages.
-- Pagination is crawlable where needed.
-- Faceted navigation does not create uncontrolled URL explosions.
-- Use canonical/noindex/robots controls carefully; robots blocking alone does not guarantee deindexation.
+## 7. Architecture and internal links
+- Every important page is reachable through crawlable links within a few clicks of the home page.
+- Logical groupings, with related pages linking to one another.
+- Breadcrumbs where the site has depth.
+- Pagination is crawlable, and each page of a list has its own canonical.
+- Filters and sorting do not create an unbounded number of URLs. Control them deliberately with canonical,
+  `noindex` or robots rules, knowing what each one does and does not do.
 
-## 6. Structured data
-- Add only schema types appropriate to visible page content.
-- Keep structured data accurate, current, and consistent with the page.
-- Validate syntax and eligibility.
-- Never fabricate ratings, reviews, prices, availability, events, addresses, or credentials.
-- Structured data does not guarantee rich results or ranking improvements.
+## 8. Structured data
+- Use only types that match what is visibly on the page, and keep them accurate and current.
+- Valid JSON-LD that parses (the script reports blocks that do not), validated with the Rich Results Test and the
+  Schema Markup Validator.
+- Never fabricate ratings, reviews, prices, availability, events, addresses or credentials.
+- Google retires rich result types regularly. FAQ and HowTo results are gone, and several others were withdrawn
+  in 2025 and 2026. Before promising a visual result from markup, check Google's current search gallery. The
+  markup can still be worth keeping as plain facts for other readers.
+- Structured data does not guarantee a rich result or a ranking gain.
 
-## 7. Local and international
-- Local pages reflect genuine service coverage and unique local information.
-- Business name, address, phone, opening hours, and service area are accurate where relevant.
-- Do not create fake offices or doorway location pages.
-- Use language-specific URLs and `hreflang` only when the site has genuine alternate language/region versions.
-- Ensure canonicals and `hreflang` references are mutually consistent.
+## 9. Performance and mobile
+- Judge Core Web Vitals on field data where it exists, at the 75th percentile: LCP within 2.5 seconds, INP within
+  200 milliseconds, CLS within 0.1. Lab tests help diagnose; they are not the measure.
+- Mobile layout, navigation, forms, buttons, overlays and interstitials all work at phone width.
+- Images have dimensions, modern formats, compression and responsive sources. Do not lazy-load the main image
+  above the fold.
+- Server response is fast and stable; repeated 5xx errors slow crawling.
 
-## 8. Migrations and changes
-- Inventory old URLs and map them to the closest relevant new URLs.
-- Use permanent redirects for permanently moved pages.
-- Update internal links, canonicals, sitemaps, and structured data.
-- Preserve useful content and backlinks.
-- Monitor Search Console, server logs, traffic, and conversions after launch.
-- Do not redirect every old URL to the homepage.
+## 10. Local and international
+- Local pages reflect genuine service coverage with unique local information. No fake offices, no doorway pages.
+- Name, address, phone, hours and service area are accurate and identical everywhere they appear.
+- Separate URLs per language or region, with `hreflang` only where genuine alternates exist, each version
+  referencing the others and itself, and canonicals that agree.
 
-## 9. Severity model
-- **Critical:** blocks crawling/indexing or breaks core revenue pages.
-- **High:** affects important page templates, duplicates, or significant discoverability.
-- **Medium:** weakens relevance, internal linking, metadata, or performance on valuable pages.
-- **Low:** minor enhancements with limited impact.
+## 11. AI crawler access
+- robots.txt reflects a deliberate choice for each kind of AI crawler: training, search index, and user fetch.
+- No firewall, CDN rule or rate limit refuses crawlers that robots.txt allows.
+- Details and current names: `ai-search-visibility.md`.
 
-Every finding should include: URL/template, evidence, impact, recommended fix, owner, and verification method.
+## 12. Migrations and changes
+- Inventory old URLs and map each to the closest relevant new URL. Not everything to the home page.
+- Permanent redirects for permanent moves.
+- Update internal links, canonicals, sitemaps and structured data to the new URLs.
+- Preserve useful content and the pages that have backlinks.
+- Use the engine's change-of-address tool when the domain itself changes.
+- Baseline before, monitor after: Search Console, server logs, traffic and conversions.
+
+## 13. Severity model
+- **Critical:** blocks crawling or indexing, splits the site across hosts, exposes test content to the index, or
+  breaks core revenue pages.
+- **High:** affects an important template, creates duplicates at scale, or hides content from crawlers.
+- **Medium:** weakens relevance, internal linking, metadata or performance on valuable pages.
+- **Low:** minor improvements with limited effect.
+
+Every finding should include: URL or template, evidence, impact, recommended fix, owner, and how the fix will be
+verified.

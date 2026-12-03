@@ -137,6 +137,9 @@ Use interviews, sales calls, CRM notes, support logs, reviews, site search, and 
 ### H. Third-party SEO tools
 Ahrefs, Semrush, Moz, and similar tools can estimate volume, difficulty, backlinks, and competitor rankings. Record the provider and date. Different tools can disagree because they use different datasets and models.
 
+### I. AI assistants as a research surface
+Ask the assistants the audience uses (ChatGPT, Gemini, Copilot, Perplexity, Claude) the questions a customer would ask: the category question, a comparison, and a "how do I" in the target market. Record which brands and sources each one cites, how it words the category, and which follow-up questions it suggests. This shows the language and the sources that shape AI answers. Answers vary between runs and by location, so repeat each prompt, date the record, and treat it as an observation, never as volume data. The engines' own AI reports (Search Console's generative AI report, Bing's AI Performance report) show real queries where the site was cited, once it has data.
+
 ## 6. A repeatable search sequence
 
 For each high-value theme:
@@ -183,6 +186,7 @@ Use an explicit evidence label:
 - **Observed — SERP:** directly seen in live search results for the stated market/date.
 - **Measured — first-party:** Search Console, analytics, CRM, or internal search data.
 - **Estimated — tool:** Keyword Planner or third-party volume/difficulty estimates.
+- **Observed — AI answer:** seen in a named assistant's answer on a stated date; varies between runs.
 - **Inferred — strategic:** logical opportunity based on business model, audience, or adjacent queries.
 - **Unverified:** candidate idea not yet validated.
 

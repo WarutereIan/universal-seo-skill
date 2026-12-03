@@ -1,0 +1,7 @@
+item,type,why_it_matters_here,preferred_url_used,who_acts,agent_prepared,status,date_done,live_url_or_evidence,next_check,notes
+Readiness gate (live_check.py),check,Nothing is submitted until this passes,,agent,,not started,,,,
+Google Search Console property,search engine,Verification and indexing data for Google,,owner,DNS record wording,not started,,,,
+Google sitemap submission,search engine,Tells Google every page that should be indexed,,owner,Sitemap URL,not started,,,,
+Bing Webmaster Tools site,search engine,Bing index also feeds Copilot and other products,,owner,Import steps,not started,,,,
+Bing sitemap submission,search engine,,,owner,Sitemap URL,not started,,,,
+IndexNow,search engine,Fast notice of changed URLs to participating engines,,owner,Key file check and enable step,not started,,,,

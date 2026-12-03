@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: ai-visibility-saas
+expected_outcome: |
+  A practical AI visibility review based on the live site: what robots.txt lets AI crawlers do, what they receive, how quotable the key pages are, what outside sources say, and a short prioritised plan with a way to measure progress. Plain language, honest about what cannot be guaranteed.
