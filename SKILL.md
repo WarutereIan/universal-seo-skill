@@ -88,7 +88,9 @@ names; whether the server turns away requests named as search and AI crawlers; e
 dates, with URLs opened to confirm they are live, canonical and current; that unknown URLs return 404 at the root
 and inside each section; visible signs of search engine verification; and `llms.txt` and the IndexNow key file.
 
-The script finds what can be measured. It does not replace reading: open the pages it samples, and read the
+The script's advice is general. Fit it to what the owner has told you: a product whose offer date has passed may
+simply have stale markup, and a page marked noindex may be meant to be. The script finds what can be measured. It
+does not replace reading: open the pages it samples, and read the
 sitemap's URLs with an eye for content that should not be public (sample or seed records, test accounts,
 placeholder pages).
 A site can pass every automated check and still be offering invented content to search engines.
@@ -237,7 +239,8 @@ Follow `references/launch-and-submissions.md`. In short:
 1. **Pass the readiness gate before anything is submitted.** Submitting a sitemap invites engines to index
    everything in it, so problems present at that moment are indexed too. The gate: one address for the site and
    everything agreeing with it; only real content public (no sample, seed or test pages, and no markup describing
-   them); crawlers receiving real HTML; a sitemap worth submitting; final contact and legal facts. Give a verdict:
+   them); crawlers receiving real HTML; a sitemap worth submitting; old URLs redirected when the launch replaces
+   an existing site; final contact and legal facts. Give a verdict:
    ready, ready after these fixes, or not ready.
 2. **Google Search Console:** a Domain property verified by DNS where possible; the sitemap submitted by full URL
    on the preferred origin; one URL per template inspected with the live test; a second owner added.

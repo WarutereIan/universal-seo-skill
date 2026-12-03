@@ -588,7 +588,8 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
         elif p.words < 60:
             say("WARN", f"{u} loads, but a crawler gets only about {p.words} words of text.")
         elif past and not quiet:
-            say("WARN", f"{u} is in the sitemap, and its structured data says it has run out ({past}).")
+            say("WARN", f"{u} is in the sitemap, and its structured data carries a date that has passed ({past}). "
+                        "Either the markup is stale or the item is over.")
         else:
             good += 1
             if not quiet:
@@ -598,10 +599,10 @@ def check_sitemaps(preferred: str, maps: list[str], sample: int, limit: int) -> 
     if quiet:
         say("PASS", f"{good} of {len(picks)} opened URL(s) load with a self canonical and real text")
     if stale and (quiet or stale > 1):
-        say("WARN", f"{stale} of {len(picks)} opened URL(s) carry structured data for something that has run out "
-                    "(an ended event, a closed job posting, an offer past its date). Keep the pages that are still "
-                    "useful, but take expired items out of the sitemap and make sure the markup does not present "
-                    "them as current.")
+        say("WARN", f"{stale} of {len(picks)} opened URL(s) carry structured data with a date that has passed "
+                    "(an event's end, a job posting's closing date, an offer's price date). Check which case each "
+                    "is: if the thing is still offered, the markup is stale and needs the date corrected; if it is "
+                    "really over, take it out of the sitemap and stop the markup presenting it as current.")
     return [loc for loc, _ in urls]
 
 

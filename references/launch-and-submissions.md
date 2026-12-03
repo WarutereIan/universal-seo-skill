@@ -69,8 +69,10 @@ live responses; do not trust the docs, the config file or what the owner believe
       a spam-policy problem, not just clutter.
 - [ ] Push channels (IndexNow, the Indexing API, feeds) are off until the content is real.
 - [ ] Nothing expired is presented as current: discontinued products, lapsed offers, closed job postings, ended
-      events, withdrawn listings. Keep the page if it is still useful, but take it out of the sitemap and make sure
-      its markup does not present it as available. (script, where the structured data carries a date)
+      events, withdrawn listings. (script, where the structured data carries a date.) A passed date has two
+      possible meanings, so find out which applies before advising: the item is still offered and only the markup
+      is stale (correct the markup, keep the page and its sitemap entry), or the item is really over (take it out of
+      the sitemap, and make sure the markup does not present it as available).
 
 How to tell sample content from real content when nobody has said: accounts, authors or sellers named as tests;
 stock or bundled images where real entries have uploaded ones; data that is too tidy (round prices, identical
@@ -97,6 +99,13 @@ exclusion alone does not stop discovery through links). Say plainly when a launc
 - [ ] `lastmod` is either the true date the page last changed or absent. (script flags identical dates)
 - [ ] robots.txt names it with a full URL. (script)
 - [ ] Private, thin, filtered and duplicate URLs are not in it.
+
+**If the launch replaces an existing site**
+- [ ] The old site's URLs are listed (its sitemap, plus the landing pages from analytics) and each one redirects
+      permanently, in one hop, to its closest new equivalent. Not everything to the home page.
+- [ ] A dated baseline of the old site's search performance is saved, so the move can be judged afterwards.
+- [ ] `monitoring-and-maintenance.md`, section 7, covers the rest. Lost redirects are the usual way a relaunch
+      loses its search traffic, and the live check does not test them.
 
 **Trust basics**
 - [ ] Contact details, the company name and the legal pages hold real, final facts. No visible placeholders.
