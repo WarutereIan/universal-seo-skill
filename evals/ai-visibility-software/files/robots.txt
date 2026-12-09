@@ -1,0 +1,14 @@
+# Ledgerly robots.txt
+User-agent: *
+Disallow: /app/
+Disallow: /api/
+
+# AI bots
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ClaudeBot
+User-agent: PerplexityBot
+User-agent: CCBot
+Disallow: /
+
+Sitemap: https://ledgerly.example/sitemap.xml

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: launch-readiness-shop
+expected_outcome: |
+  A launch readiness report for a fictional bike shop, built from the supplied check output and notes. It gives a clear verdict first, explains each failure in plain language with its fix, lists the Google and Bing steps with exact values, treats the AI crawler block as a decision with consequences, recommends a business profile because the shop has physical branches, and is honest that it worked from supplied evidence, not its own checks.
+context:
+  scaffold_script: place-files.sh

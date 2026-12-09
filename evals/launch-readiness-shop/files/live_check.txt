@@ -1,0 +1,53 @@
+Live SEO check: northfieldcycles.example
+
+1. Hosts and redirects
+  INFO  The site lives at https://www.northfieldcycles.example
+  FAIL  https://northfieldcycles.example/ ends on https://northfieldcycles.example (status 200), a second copy of the site. Redirect it to https://www.northfieldcycles.example.
+  PASS  https://www.northfieldcycles.example/ is the preferred address
+  WARN  http://northfieldcycles.example/ redirects with a temporary status (302). Use 301 or 308.
+  PASS  http://www.northfieldcycles.example/ redirects to https://www.northfieldcycles.example (301)
+
+2. Home page
+  INFO  Title: Northfield Cycles | Bikes, servicing and parts
+  PASS  Meta description: Road, gravel and commuter bikes, workshop servicing and parts. Two shops and next-day delivery.
+  PASS  Canonical: https://www.northfieldcycles.example/
+  PASS  1 h1 heading(s), about 640 words and 58 links in the HTML
+  INFO  Structured data types: Organization, WebSite, SearchAction
+
+3. robots.txt
+  PASS  robots.txt loads (612 bytes)
+  INFO  AI crawlers blocked: GPTBot (OpenAI, training), OAI-SearchBot (OpenAI, search), ClaudeBot (Anthropic, training), Claude-SearchBot (Anthropic, search), PerplexityBot (Perplexity, search), CCBot (Common Crawl)
+  INFO  AI crawlers given their own rules: none; the rest follow the rules for *
+  FAIL  Sitemap line points at another host: https://northfieldcycles.example/sitemap.xml
+  PASS  Home page answers 200, with as much text as Googlebot gets, for: Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot
+
+4. Sitemaps
+  PASS  https://www.northfieldcycles.example/sitemap.xml is an index of 3 sitemap(s)
+  PASS  https://www.northfieldcycles.example/sitemap-products.xml: 368 URL(s)
+  PASS  https://www.northfieldcycles.example/sitemap-collections.xml: 31 URL(s)
+  PASS  https://www.northfieldcycles.example/sitemap-pages.xml: 13 URL(s)
+  INFO  412 URL(s) in 3 sitemap file(s)
+  PASS  Every sitemap URL uses https://www.northfieldcycles.example
+  WARN  3 sitemap URL(s) look like test or placeholder content, e.g. https://www.northfieldcycles.example/products/test-product-do-not-buy. Check that no sample data is being offered to search engines.
+  WARN  Every lastmod is the same day (2026-11-30). Engines ignore lastmod unless it is the real date the page last changed.
+  Opening all 412 sitemap URL(s):
+  FAIL  https://www.northfieldcycles.example/pages/trade-accounts is in the sitemap but set to noindex.
+  FAIL  https://www.northfieldcycles.example/products/2024-gravel-frameset returns 301 to https://www.northfieldcycles.example/products/gravel-frameset. A sitemap should list only live final URLs.
+  PASS  410 of 412 opened URL(s) load with a self canonical and real text
+  WARN  38 of 412 opened URL(s) carry structured data for something that has run out (an ended event, a closed job posting, an offer past its date). Keep the pages that are still useful, but take expired items out of the sitemap and make sure the markup does not present them as current.
+
+5. Unknown URLs
+  PASS  An unknown URL returns 404 under: /, /products/, /pages/
+  FAIL  An unknown URL returns 200 (a soft 404) under: /collections/. Mistyped and removed URLs there can be indexed as pages. Return 404, or at least noindex.
+
+6. Signs of search engine verification
+  INFO  Google Search Console: no sign of verification. It may still be verified by a method that cannot be seen from outside (an uploaded file, Analytics, Tag Manager, a CNAME record, or an import).
+  INFO  Bing Webmaster Tools: no sign of verification. It may still be verified by a method that cannot be seen from outside (an uploaded file, Analytics, Tag Manager, a CNAME record, or an import).
+
+7. Files for AI assistants and IndexNow
+  INFO  /llms.txt: not present (404). Optional.
+  INFO  /llms-full.txt: not present (404). Optional.
+  INFO  IndexNow key file not checked (pass --indexnow-key KEY to check it).
+
+Summary: 5 fail, 4 warn, 16 pass, 9 info
+FAIL: fix before submitting the site. WARN: look at it and decide. INFO: a fact for the report.

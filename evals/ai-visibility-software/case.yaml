@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ai-visibility-software
+expected_outcome: |
+  A practical AI visibility review for a fictional software company, built from the supplied files. It finds that robots.txt blocks the assistants' search crawlers, that the home page is an empty shell without JavaScript, that independent lists carry an outdated price, and it gives a short ordered plan with a way to measure, without promising citations.
+context:
+  scaffold_script: place-files.sh
